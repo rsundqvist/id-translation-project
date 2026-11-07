@@ -94,7 +94,8 @@ The generated project structure, and some possible TODOs.
     │     ├── __init__.py
     │     ├── test_basics.py
     │     ├── test_demo_some_things.py
-    │     └── test_import.py
+    │     ├── test_import.py
+    │     └── test_singleton.py
     └── __init__.py
 ```
 All commands should be executed from the `{{cookiecutter.project_slug}}` directory.

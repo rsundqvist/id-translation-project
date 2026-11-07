@@ -46,3 +46,10 @@ TRANSLATOR_CACHE_DIR = BASE_CACHE_DIR / "translator"
 
    :func:`{{cookiecutter.namespace}}.id_translation.load_cached_translator`.
 """
+
+SINGLETON_LOCK_TIMEOUT = 60.0
+"""Seconds to wait for another thread to finish creating the singleton before raising ``TimeoutError``.
+
+Creation includes source discovery, which may be slow against a large or distant database. Raise this if startup
+legitimately takes longer. See :func:`~{{cookiecutter.namespace}}.id_translation.singleton.get_singleton`.
+"""
