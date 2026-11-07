@@ -18,7 +18,7 @@ NameType: _t.TypeAlias = str
 SourceType: _t.TypeAlias = NameType
 """Name types for sources, such as SQL table names."""
 
-# TRANSLATOR_TYPE = _customization.StandardTranslator  # Uncomment to use custom implementation
+# TRANSLATOR_TYPE = _customization.CustomTranslator  # Uncomment to use custom implementation
 TRANSLATOR_TYPE = _Translator[NameType, SourceType, IdType]
 """The Translator implementation to use."""
 

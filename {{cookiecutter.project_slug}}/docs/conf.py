@@ -3,7 +3,9 @@
 # For the full list of built-in configuration values, see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
-import {{cookiecutter.namespace}}.id_translation
+from id_translation._utils import DOC_LINK
+
+import {{cookiecutter.namespace}}.id_translation  # noqa: F401
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
@@ -34,7 +36,7 @@ autodoc_default_options = {
 }
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
-    "id_translation": ("https://id-translation.readthedocs.io/en/stable/", None),
+    "id_translation": (DOC_LINK, None),  # Installed version; 'stable' may lack labels that Translator docstrings use.
     "rics": ("https://rics.readthedocs.io/en/stable/", None),
 }
 
@@ -53,4 +55,3 @@ html_theme_options = {}
 nitpicky = True
 nitpick_ignore = []
 nitpick_ignore_regex = []
-
