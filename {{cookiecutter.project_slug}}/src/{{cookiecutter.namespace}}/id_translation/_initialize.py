@@ -23,7 +23,7 @@ def create_translator() -> config.TRANSLATOR_TYPE:
     return translator
 
 
-def load_cached_translator(max_age: str = "12h") -> config.TRANSLATOR_TYPE:
+def load_cached_translator(max_age: str | int = "12h") -> config.TRANSLATOR_TYPE:
     """Load or (re)create a cached :class:`~id_translation.Translator` instance.
 
     .. note::
@@ -36,7 +36,8 @@ def load_cached_translator(max_age: str = "12h") -> config.TRANSLATOR_TYPE:
        unaffected.
 
     Args:
-        max_age: Maximum age of the cached instance before it is recreated.
+        max_age: Maximum age of the cached instance before it is recreated, e.g. ``"12h"``; an ``int`` is a number of
+            seconds.
     """
     # TODO: give the two factory functions a shared post-construction hook so that
     #  programmatic transformer registration applies to the cached instance too.

@@ -49,7 +49,10 @@ default-groups = "all"
 module-name = "{{cookiecutter.namespace}}.id_translation"
 
 [tool.pytest.ini_options]
-filterwarnings = []
+filterwarnings = [
+    # id-translation warnings are configuration defects.
+    "error::id_translation.exceptions.IdTranslationWarning",
+]
 markers = ["no_database: does not need the Sakila test container (see tests/conftest.py)"]
 log_file_level = 10
 log_level = 10
