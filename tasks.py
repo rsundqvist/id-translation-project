@@ -122,19 +122,18 @@ def tests(c: Context) -> None:
 
 
 @task
-def generate_demo(c: Context, replay_file: str | None = None) -> None:
-    """Regenerate demo/bci-id-translation/ from the template.
+def generate_demo(c: Context, replay_file: str) -> None:
+    """Regenerate demo/bci-id-translation/ from the template, rendered with `replay_file`.
 
-    Without --replay-file this defaults to tests/replay/master.json (unreleased
-    id-translation) and OVERWRITES demo/replay.json with that pin, which is not what the
-    committed demo should advertise. To regenerate for a commit, pass the demo's own file:
+    The replay file is copied over demo/replay.json, so it decides the pin that the committed
+    demo advertises. To regenerate for a commit, use the template's default:
 
-        inv generate-demo --replay-file=demo/replay.json
+        inv generate-demo --replay-file=tests/replay/default.json
 
-    tests/test_demo_replay.py fails if that is forgotten.
+    Any other pin, e.g. tests/replay/master.json (unreleased id-translation), leaves
+    tests/test_demo_replay.py red.
     """
-    env = {"REPLAY_FILE": replay_file} if replay_file else None
-    _run(c, "dev/generate-project.sh", env=env)
+    _run(c, "dev/generate-project.sh", env={"REPLAY_FILE": replay_file})
 
 
 @task
