@@ -18,7 +18,7 @@ NameType: _t.TypeAlias = str
 SourceType: _t.TypeAlias = NameType
 """Name types for sources, such as SQL table names."""
 
-# TRANSLATOR_TYPE = _customization.StandardTranslator  # Uncomment to use custom implementation
+# TRANSLATOR_TYPE = _customization.CustomTranslator  # Uncomment to use custom implementation
 TRANSLATOR_TYPE = _Translator[NameType, SourceType, IdType]
 """The Translator implementation to use."""
 
@@ -45,4 +45,11 @@ TRANSLATOR_CACHE_DIR = BASE_CACHE_DIR / "translator"
 .. seealso:
 
    :func:`big_corporation_inc.id_translation.load_cached_translator`.
+"""
+
+SINGLETON_LOCK_TIMEOUT = 60.0
+"""Seconds to wait for another thread to finish creating the singleton before raising ``TimeoutError``.
+
+Creation includes source discovery, which may be slow against a large or distant database. Raise this if startup
+legitimately takes longer. See :func:`~big_corporation_inc.id_translation.singleton.get_singleton`.
 """

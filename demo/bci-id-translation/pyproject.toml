@@ -9,7 +9,7 @@ readme = "README.md"
 
 requires-python = ">=3.11"
 dependencies = [
-    "id-translation[fetching] (>=1.3.0,<2.0.0)",
+    "id-translation[fetching] (>=1.5.0,<2.0.0)",
 ]
 
 
@@ -49,7 +49,10 @@ default-groups = "all"
 module-name = "big_corporation_inc.id_translation"
 
 [tool.pytest.ini_options]
-filterwarnings = []
+filterwarnings = [
+    # id-translation warnings are configuration defects.
+    "error::id_translation.exceptions.IdTranslationWarning",
+]
 markers = ["no_database: does not need the Sakila test container (see tests/conftest.py)"]
 log_file_level = 10
 log_level = 10

@@ -1,9 +1,14 @@
 import logging
+import threading
 import typing as t
 
 from .. import config
 
 INSTANCE: t.Optional[config.TRANSLATOR_TYPE] = None
+"""The shared instance. Assigned only once initialized, so it may be read without holding ``LOCK``."""
+
+LOCK = threading.Lock()
+"""Serializes creation and reset of ``INSTANCE``."""
 
 
 def get_singleton(*, recreate: bool = False) -> config.TRANSLATOR_TYPE:
@@ -12,40 +17,49 @@ def get_singleton(*, recreate: bool = False) -> config.TRANSLATOR_TYPE:
     The exact type returned depends on :attr:`~big_corporation_inc.id_translation.config.TRANSLATOR_TYPE`. By
     default, this is the regular :class:`id_translation.Translator` type provided by :mod:`id_translation`.
 
+    Thread safe: the instance is created, and its sources initialized, under a lock before it is shared. Creation
+    includes source discovery, so call this once during startup rather than from the first request.
+
     Args:
         recreate: If ``True``, force recreating the current singleton instance.
 
     Returns:
         A :class:`id_translation.Translator`.
 
-    Notes:
-        Creating the instance is not thread safe, and neither is the first
-        :meth:`~id_translation.Translator.initialize_sources` call it performs -- that call resolves the sources and
-        registers fetcher-provided transformers, mutating the ``Translator``. Since
-        :meth:`~id_translation.Translator.translate` triggers it implicitly, the first concurrent ``translate()`` call
-        through the singleton is the hazard. Warm the singleton once during startup::
-
-            get_singleton().initialize_sources()
-
-        before handing it to worker threads. See
-        https://id-translation.readthedocs.io/en/stable/documentation/translation-concurrency.html#thread-safety.
+    Raises:
+        TimeoutError: If creation by another thread outlasts
+            :attr:`~big_corporation_inc.id_translation.config.SINGLETON_LOCK_TIMEOUT`.
     """
-    from id_translation.exceptions import ConnectionStatusError
+    global INSTANCE
 
+    # Read once: another thread's recreate=True may clear the module attribute between a check and a return.
+    if not recreate and (instance := INSTANCE) is not None:
+        return instance
+
+    timeout = config.SINGLETON_LOCK_TIMEOUT
+    if not LOCK.acquire(timeout=timeout):
+        raise TimeoutError(f"Singleton not created within SINGLETON_LOCK_TIMEOUT={timeout} seconds.")
+    try:
+        if recreate and INSTANCE is not None:
+            if INSTANCE.online:
+                INSTANCE.fetcher.close()
+            INSTANCE = None
+            logging.getLogger(__package__).info("Singleton reset.")
+
+        if INSTANCE is None:
+            INSTANCE = _create()
+
+        return INSTANCE
+    finally:
+        LOCK.release()
+
+
+def _create() -> config.TRANSLATOR_TYPE:
     from .._initialize import create_translator
 
-    global INSTANCE
-    if recreate and INSTANCE is not None:
-        try:
-            INSTANCE.fetcher.close()
-        except ConnectionStatusError:
-            pass
-
-        INSTANCE = None
-        logging.getLogger(__package__).info("Singleton reset.")
-
-    if INSTANCE is None:
-        INSTANCE = create_translator()
-        assert INSTANCE.online, "This should not happen! What did you do?"
-
-    return INSTANCE
+    translator = create_translator()
+    assert translator.online, "This should not happen! What did you do?"
+    # initialize_sources() resolves the sources and registers fetcher-provided transformers, mutating the instance. It
+    # must finish before the instance is assigned to INSTANCE, which the lock-free path in get_singleton() reads.
+    translator.initialize_sources()
+    return translator

@@ -9,6 +9,7 @@
 #
 read_function = "read_csv"  # Unqualified names must belong to the 'pandas' namespace.
 read_path_format = "s3://my-bucket/id-translation/data/{}.csv"
+return_all = false  # Return only the requested IDs. The default becomes false in id-translation 2.0.
 
 [fetching.PandasFetcher.read_function_kwargs.storage_options]
 key = "minioadmin"

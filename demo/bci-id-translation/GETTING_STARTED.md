@@ -94,7 +94,8 @@ bci-id-translation/
     │     ├── __init__.py
     │     ├── test_basics.py
     │     ├── test_demo_some_things.py
-    │     └── test_import.py
+    │     ├── test_import.py
+    │     └── test_singleton.py
     └── __init__.py
 ```
 All commands should be executed from the `bci-id-translation` directory.
