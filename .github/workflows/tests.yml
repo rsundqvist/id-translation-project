@@ -30,7 +30,7 @@ jobs:
       matrix:
         replay-file: [ 'stable', 'default', 'master' ]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Set up Python 3.14 with uv
         uses: astral-sh/setup-uv@v7
